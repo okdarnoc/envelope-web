@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Envelope Address Line-Break Tool for Word Mail Merge | 信封地址自動換行排版工具</title>
+<meta name="description" content="Free in-browser tool that auto-wraps a CSV address column to your envelope width for Microsoft Word mail merge — keeps the same columns, runs 100% locally, no upload. 免費信封地址自動換行工具，配合 Word 合併列印，欄位不變，於瀏覽器本機執行，毋須上載。">
+<meta name="keywords" content="envelope address, mail merge, line break, CSV, Microsoft Word, address wrapping, 信封地址, 合併列印, 地址換行, 香港地址, CSV 換行, envelope printing">
+<meta name="author" content="Envelope Tool">
+<link rel="canonical" href="https://envelope.techiteasy.online/">
+<link rel="alternate" hreflang="en" href="https://envelope.techiteasy.online/?lang=en">
+<link rel="alternate" hreflang="zh-Hant" href="https://envelope.techiteasy.online/?lang=zh-Hant">
+<link rel="alternate" hreflang="x-default" href="https://envelope.techiteasy.online/">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Envelope Address Line-Break Tool for Word Mail Merge | 信封地址自動換行排版工具">
+<meta property="og:description" content="Auto-wrap CSV addresses to your envelope width for Word mail merge. Runs locally in your browser. 信封地址自動換行，配合 Word 合併列印，本機執行。">
+<meta property="og:url" content="https://envelope.techiteasy.online/">
+<meta property="og:locale" content="en">
+<meta property="og:locale:alternate" content="zh_HK">
+<meta name="twitter:card" content="summary">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Envelope Address Line-Break Tool / 信封地址自動換行工具",
+  "description": "Auto-wrap a CSV address column to a physical envelope width for Microsoft Word mail merge, without changing the number of columns. Runs entirely in the browser.",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": ["en", "zh-Hant"],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <h1 data-i18n="title">Envelope Address Line-Break Tool</h1>
+  <div class="lang-toggle" role="group" aria-label="Language">
+    <button id="lang-en" class="lang-btn" type="button">EN</button>
+    <button id="lang-zh" class="lang-btn" type="button">繁體中文</button>
+  </div>
+</header>
+
+<p class="subtitle" data-i18n="subtitle">
+  Auto-wrap a CSV address column to your envelope width for Microsoft Word mail merge —
+  the number of columns never changes, and your file never leaves your browser.
+</p>
+
+<main class="grid">
+  <section class="panel">
+    <h2 data-i18n="step1">1. Choose your CSV</h2>
+    <div id="drop" class="drop" role="button" tabindex="0" aria-label="Choose or drop a CSV file">
+      <input type="file" id="file" accept=".csv,text/csv" hidden>
+      <p data-i18n="dropHint">Drag &amp; drop a CSV here, or click to browse</p>
+      <p id="fileinfo" class="muted"></p>
+    </div>
+
+    <label data-i18n="delimiter">Delimiter</label>
+    <select id="delimiter">
+      <option value=",">, (comma)</option>
+      <option value=";">; (semicolon)</option>
+      <option value="\t">Tab</option>
+    </select>
+
+    <label data-i18n="column">Address column</label>
+    <select id="column" disabled></select>
+
+    <h2 data-i18n="step2">2. Envelope &amp; font</h2>
+    <div class="row">
+      <div>
+        <label data-i18n="widthCm">Width (cm)</label>
+        <input type="number" id="width" value="10.5" step="0.1" min="1">
+      </div>
+      <div>
+        <label data-i18n="marginCm">Margin / side (cm)</label>
+        <input type="number" id="margin" value="0" step="0.1" min="0">
+      </div>
+    </div>
+
+    <label data-i18n="font">Font</label>
+    <select id="font">
+      <optgroup label="Latin" data-i18n-label="ogLatin">
+        <option value="Arimo">Arial-compatible (Arimo)</option>
+        <option value="Carlito">Calibri-compatible (Carlito)</option>
+        <option value="Tinos">Times New Roman-compatible (Tinos)</option>
+        <option value="Cousine">Courier New-compatible (Cousine)</option>
+      </optgroup>
+      <optgroup label="Traditional Chinese" data-i18n-label="ogTC">
+        <option value="Noto Sans TC">Noto Sans TC (黑體)</option>
+        <option value="Noto Serif TC">Noto Serif TC (明體)</option>
+      </optgroup>
+      <optgroup label="Uploaded" data-i18n-label="ogUpload">
+        <option value="__user__" id="user-font-opt" disabled data-i18n="noUpload">(none uploaded)</option>
+      </optgroup>
+    </select>
+    <input type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2" hidden>
+    <button type="button" id="uploadfont" class="ghost" data-i18n="uploadFont">Upload a .ttf font…</button>
+
+    <div class="row">
+      <div>
+        <label data-i18n="sizePt">Size (pt)</label>
+        <input type="number" id="size" value="12" step="0.5" min="4">
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="bold"> <span data-i18n="bold">Bold</span></label>
+        <label><input type="checkbox" id="italic"> <span data-i18n="italic">Italic</span></label>
+      </div>
+    </div>
+
+    <h2 data-i18n="step3">3. Comma handling</h2>
+    <label class="radio"><input type="radio" name="comma" value="prefer" checked> <span data-i18n="preferComma">Prefer breaking at commas (recommended)</span></label>
+    <label class="radio"><input type="radio" name="comma" value="break"> <span data-i18n="breakAtComma">New line after every comma</span></label>
+    <label class="radio"><input type="radio" name="comma" value="ignore"> <span data-i18n="ignoreComma">Ignore commas (pure width)</span></label>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="preview">Preview</h2>
+    <div id="status" class="status"></div>
+    <div id="warn" class="warn" hidden></div>
+    <div id="ruler-wrap">
+      <div id="ruler-label" class="muted"></div>
+      <div id="preview"></div>
+    </div>
+    <button type="button" id="download" class="primary" disabled data-i18n="download">Download merged CSV</button>
+    <p class="muted small" data-i18n="wordTip">
+      In Word: connect to the downloaded CSV, put the «Address» field on its own line.
+      The embedded breaks render automatically. Always run one test merge first.
+    </p>
+  </section>
+</main>
+
+<section class="usecases">
+  <h2 class="uc-h" data-i18n="ucTitle">What you can do with it</h2>
+  <div class="uc-grid">
+    <article class="uc-card">
+      <img src="img/usecase-envelopes.png" alt="A stack of envelopes with neatly wrapped address lines" loading="lazy" width="240" height="240">
+      <h3 data-i18n="uc1Title">Bulk envelopes &amp; labels</h3>
+      <p data-i18n="uc1Text">Print a whole address list on DL/C5 envelopes from Word mail merge — every line wraps to fit the envelope width instead of running off the edge.</p>
+    </article>
+    <article class="uc-card">
+      <img src="img/usecase-csv.png" alt="A spreadsheet column converting into an envelope address" loading="lazy" width="240" height="240">
+      <h3 data-i18n="uc2Title">One column in, merge-ready CSV out</h3>
+      <p data-i18n="uc2Text">Point it at your address column. It adds the line breaks inside that one column and keeps every other column exactly as it was — your merge template still works.</p>
+    </article>
+    <article class="uc-card">
+      <img src="img/usecase-privacy.png" alt="A CSV file locked inside the browser, never uploaded to the cloud" loading="lazy" width="240" height="240">
+      <h3 data-i18n="uc3Title">100% private, in your browser</h3>
+      <p data-i18n="uc3Text">Your CSV is parsed and wrapped locally with JavaScript. Nothing is ever uploaded to a server — ideal for customer and member address lists.</p>
+    </article>
+  </div>
+</section>
+
+<footer class="seo">
+  <details open>
+    <summary data-i18n="aboutTitle">About this tool</summary>
+    <div class="seo-en">
+      <p>This free tool inserts line breaks inside a single address column of a CSV file so that, when used as the data source for a <strong>Microsoft Word mail merge</strong> (envelopes or labels), each line of the address fits a physical envelope width such as 10.5&nbsp;cm. It does <strong>not change the number of columns</strong>. Line breaks are embedded as the Vertical&nbsp;Tab character that Word treats as a manual line break, so they survive the merge. Text width is measured with the browser's own layout engine using the selected font and point size, so wrapping matches what Word prints. Everything runs locally in your browser — your CSV is never uploaded.</p>
+    </div>
+    <div class="seo-zh">
+      <p>此免費工具會在 CSV 檔案中單一地址欄位內加入換行，讓您用於 <strong>Microsoft Word 合併列印</strong>（信封或標籤）時，每行地址都能配合 10.5&nbsp;厘米等實際信封闊度。工具<strong>不會改變欄位數目</strong>，並以 Word 視為「手動換行」的垂直定位字元嵌入換行，確保合併後仍然有效。文字闊度以瀏覽器排版引擎按所選字型及字級量度，換行效果與 Word 列印一致。所有運算均於您的瀏覽器本機進行，CSV 不會上載。</p>
+    </div>
+  </details>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

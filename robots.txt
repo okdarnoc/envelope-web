@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://envelope.techiteasy.online/sitemap.xml

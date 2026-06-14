@@ -1,0 +1,15 @@
+# Bundled fonts are fetched on demand via download-fonts.ps1 / .sh (CDN fallback works without them)
+fonts/
+
+# Wrangler local cache / state
+.wrangler/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# never commit address data
+*.merged.csv
