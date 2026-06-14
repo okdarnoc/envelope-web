@@ -10,12 +10,14 @@ CLI in the parent folder; the Python tool is unchanged and independent.
 
 | File | Purpose |
 |---|---|
-| `index.html` | UI + SEO (hreflang, JSON-LD, Open Graph) |
-| `styles.css` | styling + `@font-face` for the bundled fonts (local first, CDN fallback) |
-| `app.js` | all logic: CSV parse (BOM/UTF-16 aware), Canvas width measurement, wrapping, download |
+| `index.html` | UI + SEO (hreflang, JSON-LD, Open Graph) + bilingual use-case section |
+| `styles.css` | light theme styling + `@font-face` for the bundled fonts (local first, CDN fallback) |
+| `app.js` | all logic: CSV parse (BOM/UTF-16 aware), Canvas width measurement, wrapping, download, i18n (EN/繁中, emoji-labelled) |
+| `img/` | use-case illustrations shown on the page (`usecase-envelopes.png`, `usecase-csv.png`, `usecase-privacy.png`) |
 | `download-fonts.ps1` / `.sh` | fetch the open-source fonts into `./fonts` for true offline bundling |
-| `_headers` | Cloudflare Pages caching + security headers |
+| `_headers` | Cloudflare Pages caching + security headers (incl. Content-Security-Policy) |
 | `robots.txt`, `sitemap.xml` | SEO |
+| `.gitignore` | excludes `fonts/`, `.wrangler/`, and any `*.merged.csv` |
 
 ## How it works
 
@@ -55,13 +57,28 @@ bash download-fonts.sh                                         # macOS/Linux
 
 ## Deploy to Cloudflare Pages
 
-1. Replace `envelope.example.com` with your real domain in `index.html`,
-   `robots.txt`, and `sitemap.xml` (for correct canonical/hreflang/SEO).
-2. (Optional) run a `download-fonts` script to bundle fonts.
-3. Deploy this `web/` folder. Either:
-   - **Dashboard:** Cloudflare → Pages → *Create* → *Direct Upload* → drag this folder.
-   - **Wrangler:** `npx wrangler pages deploy web --project-name envelope-tool`
-   No build step required (it's static).
+This site is live on Cloudflare Pages (project **`envelope-tool`**):
+
+- Default URL: <https://envelope-tool.pages.dev>
+- Custom domain: <https://envelope.techiteasy.online> (canonical/hreflang/SEO all point here)
+
+No build step required (it's static). To redeploy from this folder:
+
+```bash
+npx wrangler pages deploy . --project-name envelope-tool --branch main
+```
+
+(Optional) run a `download-fonts` script first to bundle fonts for full offline use.
+
+### Custom domain notes
+
+The domain must be attached **on the Pages project** (Workers & Pages → `envelope-tool`
+→ *Custom domains*), not just as a bare DNS record — a DNS record alone won't route to Pages.
+
+If the custom domain returns a `403` with a "Just a moment…" interstitial
+(`Cf-Mitigated: challenge`), that's a **zone security challenge**, not a Pages problem:
+in the `techiteasy.online` zone, set **Security → Settings → Security Level** to Medium
+(not "I'm Under Attack") and turn **Bot Fight Mode** off.
 
 ## Test locally
 
